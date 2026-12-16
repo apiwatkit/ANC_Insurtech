@@ -46,13 +46,7 @@ export class OrderSeeder extends Seeder {
       });
 
       if (!exists) {
-        const now = new Date();
-
-        em.create(Order, {
-          ...order,
-          createdAt: now,
-          updatedAt: now,
-        });
+        em.create(Order, order);
       }
     }
 

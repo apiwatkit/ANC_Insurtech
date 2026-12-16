@@ -5,8 +5,6 @@ import { Insurer } from '../../entities/insurer.entity';
 
 export class InsurerSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
-    const now = new Date();
-
     const insurers = [
       {
         name: 'บริษัท วิริยะประกันภัย จำกัด (มหาชน)',
@@ -25,11 +23,7 @@ export class InsurerSeeder extends Seeder {
       });
 
       if (!exists) {
-        em.create(Insurer, {
-          ...insurer,
-          createdAt: now,
-          updatedAt: now,
-        });
+        em.create(Insurer, insurer);
       }
     }
   }

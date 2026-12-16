@@ -5,12 +5,14 @@ import {
   OneToMany,
   Enum,
 } from '@mikro-orm/decorators/legacy';
-import { Collection } from '@mikro-orm/core';
+import { Collection, OptionalProps } from '@mikro-orm/core';
 import { OrderStatus } from '../enums';
 import { OrderItem, OrderStatusHistory } from '.';
 
 @Entity({ tableName: 'orders' })
 export class Order {
+  [OptionalProps]?: 'createdAt' | 'updatedAt';
+
   @PrimaryKey({ type: 'number' })
   id!: number;
 

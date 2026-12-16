@@ -64,7 +64,6 @@ export class OrderItemSeeder extends Seeder {
           planNameSnapshot: plan.name,
           insurerNameSnapshot: plan.insurer.name,
           premiumSnapshot: item.premiumSnapshot,
-          createdAt: new Date(),
         });
       }
     }

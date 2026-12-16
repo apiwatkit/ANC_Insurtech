@@ -7,8 +7,6 @@ import { Category } from '../../entities/category.entity';
 
 export class InsurancePlanSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
-    const now = new Date();
-
     const insurer = await em.findOne(Insurer, {
       name: 'บริษัท วิริยะประกันภัย จำกัด (มหาชน)',
     });
@@ -69,8 +67,6 @@ export class InsurancePlanSeeder extends Seeder {
         em.create(InsurancePlan, {
           ...plan,
           isActive: true,
-          createdAt: now,
-          updatedAt: now,
         });
       }
     }

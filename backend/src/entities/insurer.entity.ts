@@ -4,11 +4,13 @@ import {
   Property,
   OneToMany,
 } from '@mikro-orm/decorators/legacy';
-import { Collection } from '@mikro-orm/core';
+import { Collection, OptionalProps } from '@mikro-orm/core';
 import { InsurancePlan } from '.';
 
 @Entity({ tableName: 'insurers' })
 export class Insurer {
+  [OptionalProps]?: 'createdAt' | 'updatedAt';
+
   @PrimaryKey({ type: 'number' })
   id!: number;
 

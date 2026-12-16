@@ -82,7 +82,6 @@ export class PlanCoverageSeeder extends Seeder {
           plan,
           coverage,
           sumInsured: item.sumInsured,
-          createdAt: new Date(),
         });
       }
     }

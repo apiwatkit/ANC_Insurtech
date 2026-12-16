@@ -6,10 +6,13 @@ import {
   Unique,
 } from '@mikro-orm/decorators/legacy';
 import { Insured, OrderItem } from '.';
+import { OptionalProps } from '@mikro-orm/core';
 
 @Entity({ tableName: 'insured_persons' })
 @Unique({ properties: ['orderItem', 'insured'] })
 export class InsuredPerson {
+  [OptionalProps]?: 'createdAt';
+
   @PrimaryKey({ type: 'number' })
   id!: number;
 

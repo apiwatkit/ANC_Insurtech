@@ -5,16 +5,18 @@ import {
   OneToMany,
   Unique,
 } from '@mikro-orm/decorators/legacy';
-import { Collection } from '@mikro-orm/core';
+import { Collection, OptionalProps } from '@mikro-orm/core';
 import { InsuredPerson } from '.';
 
 @Entity({ tableName: 'insureds' })
 @Unique({ properties: ['nationalId'] })
 export class Insured {
+  [OptionalProps]?: 'createdAt' | 'updatedAt';
+
   @PrimaryKey({ type: 'number' })
   id!: number;
 
-  @Property({ type: 'string', length: 13 })
+  @Property({ type: 'string', length: 13, unique: true })
   nationalId!: string;
 
   @Property({ type: 'string', length: 100 })

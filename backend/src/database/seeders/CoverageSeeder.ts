@@ -37,10 +37,7 @@ export class CoverageSeeder extends Seeder {
       });
 
       if (!exists) {
-        em.create(Coverage, {
-          ...coverage,
-          createdAt: new Date(),
-        });
+        em.create(Coverage, coverage);
       }
     }
 

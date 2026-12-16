@@ -32,13 +32,7 @@ export class InsuredSeeder extends Seeder {
       });
 
       if (!exists) {
-        const now = new Date();
-
-        em.create(Insured, {
-          ...item,
-          createdAt: now,
-          updatedAt: now,
-        });
+        em.create(Insured, item);
       }
     }
 

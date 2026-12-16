@@ -6,10 +6,13 @@ import {
   Index,
 } from '@mikro-orm/decorators/legacy';
 import { InsurancePlan } from '.';
+import { OptionalProps } from '@mikro-orm/core';
 
 @Entity({ tableName: 'plan_premiums' })
 @Index({ properties: ['plan', 'minAge', 'maxAge'] })
 export class PlanPremium {
+  [OptionalProps]?: 'createdAt';
+
   @PrimaryKey({ type: 'number' })
   id!: number;
 

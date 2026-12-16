@@ -79,16 +79,13 @@ export class PlanPremiumSeeder extends Seeder {
       });
 
       if (!exists) {
-        const now = new Date();
-
         em.create(PlanPremium, {
           plan,
           minAge: item.minAge,
           maxAge: item.maxAge,
           premium: item.premium,
-          effectiveFrom: now,
+          effectiveFrom: new Date(),
           effectiveTo: undefined,
-          createdAt: now,
         });
       }
     }

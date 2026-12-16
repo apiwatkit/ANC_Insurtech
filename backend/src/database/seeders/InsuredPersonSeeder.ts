@@ -79,7 +79,6 @@ export class InsuredPersonSeeder extends Seeder {
           insured,
           ageAtPurchase: item.ageAtPurchase,
           premiumSnapshot: item.premiumSnapshot,
-          createdAt: new Date(),
         });
       }
     }
