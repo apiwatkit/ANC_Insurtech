@@ -16,7 +16,7 @@ export class Insured {
   @PrimaryKey({ type: 'number' })
   id!: number;
 
-  @Property({ type: 'string', length: 13, unique: true })
+  @Property({ type: 'string', length: 13 })
   nationalId!: string;
 
   @Property({ type: 'string', length: 100 })
