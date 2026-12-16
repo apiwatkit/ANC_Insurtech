@@ -24,35 +24,14 @@ export class OrderService {
   constructor(private readonly em: EntityManager) {}
 
   async create(dto: CreateOrderDto) {
+    const orderedAt = new Date();
+
+    const plan = await this.findActiveInsurancePlan(dto.planId);
+
+    const nationalIds = dto.insuredPersons.map((person) => person.nationalId);
+    this.checkDuplicateInsuredPersonsInOneOrder(nationalIds);
+
     return this.em.transactional(async (tx) => {
-      const orderedAt = new Date();
-
-      // 1. Find active insurance plan
-      const plan = await tx.findOne(
-        InsurancePlan,
-        {
-          id: dto.planId,
-          isActive: true,
-        },
-        {
-          populate: ['insurer'],
-        },
-      );
-
-      if (!plan) {
-        throw new NotFoundException('Insurance plan not found or inactive');
-      }
-
-      // 2. Prevent duplicate insured persons in one order
-      const nationalIds = dto.insuredPersons.map((person) => person.nationalId);
-
-      if (new Set(nationalIds).size !== nationalIds.length) {
-        throw new BadRequestException(
-          'Duplicate national ID in insured persons',
-        );
-      }
-
-      // 3. Validate insured persons and calculate premiums
       const insuredRecords: {
         insured: Insured;
         age: number;
@@ -64,58 +43,18 @@ export class OrderService {
       for (const person of dto.insuredPersons) {
         const dateOfBirth = new Date(`${person.dateOfBirth}T00:00:00.000Z`);
 
-        if (
-          Number.isNaN(dateOfBirth.getTime()) ||
-          dateOfBirth.toISOString().slice(0, 10) !== person.dateOfBirth
-        ) {
-          throw new BadRequestException('Invalid date of birth');
-        }
+        this.checkDateOfBirth(dateOfBirth, person.dateOfBirth);
 
         const age = this.calculateAge(dateOfBirth, orderedAt);
+        this.validateAge(age);
 
-        if (age < 0) {
-          throw new BadRequestException(
-            'Date of birth cannot be in the future',
-          );
-        }
+        const premiumRecord = await this.findPlanPremium(
+          plan.id,
+          age,
+          orderedAt,
+        );
 
-        // 4. Find premium based on age and effective period
-        const premiumRecords = await tx.find(PlanPremium, {
-          plan: plan.id,
-          minAge: { $lte: age },
-          maxAge: { $gte: age },
-          $and: [
-            {
-              $or: [
-                { effectiveFrom: null },
-                { effectiveFrom: { $lte: orderedAt } },
-              ],
-            },
-            {
-              $or: [
-                { effectiveTo: null },
-                { effectiveTo: { $gte: orderedAt } },
-              ],
-            },
-          ],
-        });
-
-        if (premiumRecords.length === 0) {
-          throw new BadRequestException(`No premium available for age ${age}`);
-        }
-
-        if (premiumRecords.length > 1) {
-          throw new BadRequestException(
-            `Multiple premium records found for age ${age}`,
-          );
-        }
-
-        const premiumRecord = premiumRecords[0];
-
-        // 5. Find existing insured or create a new one
-        let insured = await tx.findOne(Insured, {
-          nationalId: person.nationalId,
-        });
+        let insured = await this.findExistingInsured(person.nationalId);
 
         if (!insured) {
           insured = tx.create(Insured, {
@@ -125,14 +64,10 @@ export class OrderService {
             dateOfBirth,
           });
         } else {
-          if (
-            insured.dateOfBirth.toISOString().slice(0, 10) !==
-            person.dateOfBirth
-          ) {
-            throw new BadRequestException(
-              'Date of birth does not match national ID',
-            );
-          }
+          this.checkDateOfBirthNotMatchNationalID(
+            insured.dateOfBirth,
+            person.dateOfBirth,
+          );
 
           insured.firstName = person.firstName;
           insured.lastName = person.lastName;
@@ -147,11 +82,7 @@ export class OrderService {
         totalPremiumCents += this.toCents(premiumRecord.premium);
       }
 
-      // 6. Create order
-      const orderNo = `ORD-${randomUUID()
-        .replace(/-/g, '')
-        .slice(0, 20)
-        .toUpperCase()}`;
+      const orderNo = this.createOrderNo();
 
       const order = tx.create(Order, {
         orderNo,
@@ -164,7 +95,6 @@ export class OrderService {
         orderedAt,
       });
 
-      // 7. Create order item with snapshots
       const totalPremium = this.toMoneyString(totalPremiumCents);
 
       const orderItem = tx.create(OrderItem, {
@@ -175,7 +105,6 @@ export class OrderService {
         premiumSnapshot: totalPremium,
       });
 
-      // 8. Create insured persons with snapshots
       const insuredPersons = insuredRecords.map((record) =>
         tx.create(InsuredPerson, {
           orderItem,
@@ -185,7 +114,6 @@ export class OrderService {
         }),
       );
 
-      // 9. Create initial order status history
       const statusHistory = tx.create(OrderStatusHistory, {
         order,
         newStatus: OrderStatus.PLACED_ORDER,
@@ -193,7 +121,6 @@ export class OrderService {
         remark: 'Order created',
       });
 
-      // 10. Persist all entities
       tx.persist(order);
       tx.persist(orderItem);
       tx.persist(statusHistory);
@@ -322,5 +249,110 @@ export class OrderService {
     const fraction = (cents % 100n).toString().padStart(2, '0');
 
     return `${whole}.${fraction}`;
+  }
+
+  private async findActiveInsurancePlan(
+    planId: number,
+  ): Promise<InsurancePlan> {
+    const plan = await this.em.findOne(
+      InsurancePlan,
+      {
+        id: planId,
+        isActive: true,
+      },
+      {
+        populate: ['insurer'],
+      },
+    );
+
+    if (!plan) {
+      throw new NotFoundException('Insurance plan not found or inactive');
+    }
+
+    return plan;
+  }
+
+  private checkDuplicateInsuredPersonsInOneOrder(nationalIds: string[]) {
+    if (new Set(nationalIds).size !== nationalIds.length) {
+      throw new BadRequestException('Duplicate national ID in insured persons');
+    }
+  }
+
+  private checkDateOfBirth(dateOfBirth: Date, personDateOfBirth: string) {
+    if (
+      Number.isNaN(dateOfBirth.getTime()) ||
+      dateOfBirth.toISOString().slice(0, 10) !== personDateOfBirth
+    ) {
+      throw new BadRequestException('Invalid date of birth');
+    }
+  }
+
+  private validateAge(age: number) {
+    if (age < 0) {
+      throw new BadRequestException('Date of birth cannot be in the future');
+    }
+  }
+
+  private async findPlanPremium(
+    planId: number,
+    age: number,
+    orderedAt: Date,
+  ): Promise<PlanPremium> {
+    const premiumRecords = await this.em.find(PlanPremium, {
+      plan: planId,
+      minAge: { $lte: age },
+      maxAge: { $gte: age },
+      $and: [
+        {
+          $or: [
+            { effectiveFrom: null },
+            { effectiveFrom: { $lte: orderedAt } },
+          ],
+        },
+        {
+          $or: [{ effectiveTo: null }, { effectiveTo: { $gte: orderedAt } }],
+        },
+      ],
+    });
+
+    if (premiumRecords.length === 0) {
+      throw new BadRequestException(`No premium available for age ${age}`);
+    }
+
+    if (premiumRecords.length > 1) {
+      throw new BadRequestException(
+        `Multiple premium records found for age ${age}`,
+      );
+    }
+
+    return premiumRecords[0];
+  }
+
+  private async findExistingInsured(
+    nationalId: string,
+  ): Promise<Insured | null> {
+    const insured = await this.em.findOne(Insured, {
+      nationalId: nationalId,
+    });
+
+    return insured;
+  }
+
+  private checkDateOfBirthNotMatchNationalID(
+    insuredDateOfBirth: Date,
+    personDateOfBirth: string,
+  ) {
+    if (insuredDateOfBirth.toISOString().slice(0, 10) !== personDateOfBirth) {
+      throw new BadRequestException('Date of birth does not match national ID');
+    }
+  }
+
+  private createOrderNo() {
+    const orderNo = `ORD-${randomUUID()
+      .replace(/-/g, '')
+      .slice(0, 20)
+      .toUpperCase()}`;
+
+    return orderNo;
   }
 }
