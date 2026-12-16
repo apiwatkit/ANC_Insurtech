@@ -62,4 +62,7 @@ export interface PaginatedResponse<T> {
 export interface InsurancePlanQuery {
   page?: number;
   limit?: number;
+  insurerId?: number;
+  categoryId?: number;
+  keyword?: string;
 }

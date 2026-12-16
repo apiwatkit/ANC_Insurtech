@@ -10,7 +10,6 @@ import type {
 const BASE_URL = "/insurance-plans";
 
 const insuranceService = {
-  // Get insurance plans with pagination
   async getInsurancePlans(
     params: InsurancePlanQuery = {},
   ): Promise<PaginatedResponse<InsurancePlan>> {
@@ -21,7 +20,6 @@ const insuranceService = {
     return response.data;
   },
 
-  // Get insurance plan detail by ID
   async getInsurancePlanById(id: number): Promise<InsurancePlanDetail> {
     const response = await api.get<InsurancePlanDetail>(`${BASE_URL}/${id}`);
 
