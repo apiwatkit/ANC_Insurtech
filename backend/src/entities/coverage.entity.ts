@@ -9,10 +9,10 @@ import { PlanCoverage } from '.';
 
 @Entity({ tableName: 'coverages' })
 export class Coverage {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
-  @Property({ length: 255 })
+  @Property({ type: 'string', length: 255 })
   name!: string;
 
   @Property({ type: 'text', nullable: true })

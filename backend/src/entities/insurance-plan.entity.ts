@@ -10,7 +10,7 @@ import { Category, Insurer, OrderItem, PlanCoverage, PlanPremium } from '.';
 
 @Entity({ tableName: 'insurance_plans' })
 export class InsurancePlan {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
   @ManyToOne(() => Insurer)
@@ -19,10 +19,10 @@ export class InsurancePlan {
   @ManyToOne(() => Category)
   category!: Category;
 
-  @Property({ length: 100, unique: true })
+  @Property({ type: 'string', length: 100, unique: true })
   planCode!: string;
 
-  @Property({ length: 255 })
+  @Property({ type: 'string', length: 255 })
   name!: string;
 
   @Property({ type: 'text', nullable: true })

@@ -9,10 +9,10 @@ import { InsurancePlan } from '.';
 
 @Entity({ tableName: 'insurers' })
 export class Insurer {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
-  @Property({ length: 255 })
+  @Property({ type: 'string', length: 255 })
   name!: string;
 
   @OneToMany(() => InsurancePlan, (plan) => plan.insurer)

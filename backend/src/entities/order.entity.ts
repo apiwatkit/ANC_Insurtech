@@ -11,23 +11,23 @@ import { OrderItem, OrderStatusHistory } from '.';
 
 @Entity({ tableName: 'orders' })
 export class Order {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
-  @Property({ length: 50, unique: true })
+  @Property({ type: 'string', length: 50, unique: true })
   orderNo!: string;
 
   // Buyer information
-  @Property({ length: 100 })
+  @Property({ type: 'string', length: 100 })
   buyerFirstName!: string;
 
-  @Property({ length: 100 })
+  @Property({ type: 'string', length: 100 })
   buyerLastName!: string;
 
-  @Property({ length: 255 })
+  @Property({ type: 'string', length: 255 })
   email!: string;
 
-  @Property({ length: 30 })
+  @Property({ type: 'string', length: 30 })
   phone!: string;
 
   @Property({ type: 'text' })
@@ -37,13 +37,13 @@ export class Order {
   @Enum(() => OrderStatus)
   status: OrderStatus = OrderStatus.PLACED_ORDER;
 
-  @Property({ columnType: 'datetime' })
+  @Property({ type: 'Date' })
   orderedAt = new Date();
 
-  @Property({ columnType: 'datetime', nullable: true })
+  @Property({ type: 'Date', nullable: true })
   paidAt?: Date;
 
-  @Property({ columnType: 'datetime', nullable: true })
+  @Property({ type: 'Date', nullable: true })
   cancelledAt?: Date;
 
   // Relations

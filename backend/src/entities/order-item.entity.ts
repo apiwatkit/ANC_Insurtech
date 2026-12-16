@@ -10,7 +10,7 @@ import { InsurancePlan, InsuredPerson, Order } from '.';
 
 @Entity({ tableName: 'order_items' })
 export class OrderItem {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
   @ManyToOne(() => Order)
@@ -20,14 +20,18 @@ export class OrderItem {
   plan!: InsurancePlan;
 
   // Snapshot of plan information at purchase time
-  @Property({ length: 255 })
+  @Property({ type: 'string', length: 255 })
   planNameSnapshot!: string;
 
-  @Property({ length: 255 })
+  @Property({ type: 'string', length: 255 })
   insurerNameSnapshot!: string;
 
   // Total premium of all insured persons in this item
-  @Property({ columnType: 'decimal(12,2)' })
+  @Property({
+    type: 'decimal',
+    precision: 15,
+    scale: 2,
+  })
   premiumSnapshot!: string;
 
   @OneToMany(() => InsuredPerson, (person) => person.orderItem)

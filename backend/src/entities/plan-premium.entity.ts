@@ -10,25 +10,25 @@ import { InsurancePlan } from '.';
 @Entity({ tableName: 'plan_premiums' })
 @Index({ properties: ['plan', 'minAge', 'maxAge'] })
 export class PlanPremium {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
   @ManyToOne(() => InsurancePlan)
   plan!: InsurancePlan;
 
-  @Property()
+  @Property({ type: 'number' })
   minAge!: number;
 
-  @Property()
+  @Property({ type: 'number' })
   maxAge!: number;
 
-  @Property({ columnType: 'decimal(12,2)' })
+  @Property({ type: 'decimal', precision: 15, scale: 2 })
   premium!: string;
 
-  @Property({ columnType: 'date' })
+  @Property({ type: 'Date', nullable: true })
   effectiveFrom!: Date;
 
-  @Property({ columnType: 'date', nullable: true })
+  @Property({ type: 'Date', columnType: 'date', nullable: true })
   effectiveTo?: Date;
 
   @Property({ onCreate: () => new Date() })

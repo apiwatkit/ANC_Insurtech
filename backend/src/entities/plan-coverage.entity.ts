@@ -10,7 +10,7 @@ import { Coverage, InsurancePlan } from '.';
 @Entity({ tableName: 'plan_coverages' })
 @Unique({ properties: ['plan', 'coverage'] })
 export class PlanCoverage {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
   @ManyToOne(() => InsurancePlan)
@@ -19,7 +19,7 @@ export class PlanCoverage {
   @ManyToOne(() => Coverage)
   coverage!: Coverage;
 
-  @Property({ columnType: 'decimal(15,2)' })
+  @Property({ type: 'decimal', precision: 15, scale: 2 })
   sumInsured!: string;
 
   @Property({ onCreate: () => new Date() })

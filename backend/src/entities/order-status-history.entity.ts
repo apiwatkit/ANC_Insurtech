@@ -10,7 +10,7 @@ import { OrderStatus } from '../enums';
 
 @Entity({ tableName: 'order_status_history' })
 export class OrderStatusHistory {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
   @ManyToOne(() => Order)
@@ -22,7 +22,7 @@ export class OrderStatusHistory {
   @Enum(() => OrderStatus)
   newStatus!: OrderStatus;
 
-  @Property({ columnType: 'datetime' })
+  @Property({ type: 'Date' })
   changedAt = new Date();
 
   @Property({ type: 'text', nullable: true })

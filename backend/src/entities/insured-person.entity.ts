@@ -10,7 +10,7 @@ import { Insured, OrderItem } from '.';
 @Entity({ tableName: 'insured_persons' })
 @Unique({ properties: ['orderItem', 'insured'] })
 export class InsuredPerson {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
   @ManyToOne(() => OrderItem)
@@ -20,11 +20,15 @@ export class InsuredPerson {
   insured!: Insured;
 
   // Age at purchase time
-  @Property()
+  @Property({ type: 'number' })
   ageAtPurchase!: number;
 
   // Premium for this insured person at purchase time
-  @Property({ columnType: 'decimal(12,2)' })
+  @Property({
+    type: 'decimal',
+    precision: 15,
+    scale: 2,
+  })
   premiumSnapshot!: string;
 
   @Property({ onCreate: () => new Date() })

@@ -9,13 +9,13 @@ import { InsurancePlan } from '.';
 
 @Entity({ tableName: 'categories' })
 export class Category {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
-  @Property({ length: 50, unique: true })
+  @Property({ type: 'string', length: 50, unique: true })
   code!: string;
 
-  @Property({ length: 255 })
+  @Property({ type: 'string', length: 255 })
   name!: string;
 
   @OneToMany(() => InsurancePlan, (plan) => plan.category)

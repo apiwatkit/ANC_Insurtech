@@ -11,19 +11,19 @@ import { InsuredPerson } from '.';
 @Entity({ tableName: 'insureds' })
 @Unique({ properties: ['nationalId'] })
 export class Insured {
-  @PrimaryKey()
+  @PrimaryKey({ type: 'number' })
   id!: number;
 
-  @Property({ length: 13 })
+  @Property({ type: 'string', length: 13 })
   nationalId!: string;
 
-  @Property({ length: 100 })
+  @Property({ type: 'string', length: 100 })
   firstName!: string;
 
-  @Property({ length: 100 })
+  @Property({ type: 'string', length: 100 })
   lastName!: string;
 
-  @Property({ columnType: 'date' })
+  @Property({ type: 'Date' })
   dateOfBirth!: Date;
 
   @OneToMany(() => InsuredPerson, (person) => person.insured)
