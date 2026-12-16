@@ -15,6 +15,7 @@ import { InsuredPerson } from '../entities/insured-person.entity';
 import { OrderStatusHistory } from '../entities/order-status-history.entity';
 import configuration from '.';
 import { Migrator } from '@mikro-orm/migrations';
+import { SeedManager } from '@mikro-orm/seeder';
 
 const config = configuration();
 
@@ -37,12 +38,18 @@ export default defineConfig({
 
   namingStrategy: UnderscoreNamingStrategy,
 
-  extensions: [Migrator],
+  extensions: [Migrator, SeedManager],
   migrations: {
     path: './src/database/migrations',
     pathTs: './src/database/migrations',
     glob: '!(*.d).{js,ts}',
     tableName: 'mikro_orm_migrations',
+  },
+  seeder: {
+    path: 'dist/database/seeders',
+    pathTs: 'src/database/seeders',
+    defaultSeeder: 'DatabaseSeeder',
+    emit: 'ts',
   },
 
   debug: true,

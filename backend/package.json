@@ -24,7 +24,10 @@
     "migration:up": "mikro-orm migration:up --config ./src/configuration/mikro-orm.config.ts",
     "migration:down": "mikro-orm migration:down --config ./src/configuration/mikro-orm.config.ts",
     "migration:list": "mikro-orm migration:list --config ./src/configuration/mikro-orm.config.ts",
-    "migration:pending": "mikro-orm migration:pending --config ./src/configuration/mikro-orm.config.ts"
+    "migration:pending": "mikro-orm migration:pending --config ./src/configuration/mikro-orm.config.ts",
+    "db:migrate": "mikro-orm migration:up --config ./src/configuration/mikro-orm.config.ts",
+    "db:seed": "mikro-orm seeder:run --config ./src/configuration/mikro-orm.config.ts",
+    "db:setup": "npm run db:migrate && npm run db:seed"
   },
   "dependencies": {
     "@mikro-orm/core": "^7.2.14",
