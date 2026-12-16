@@ -11,6 +11,13 @@ export interface Category {
   name: string;
 }
 
+export interface Coverage {
+  id: number;
+  name: string;
+  description?: string;
+  createdAt: string;
+}
+
 export interface InsurancePlan {
   id: number;
   insurer: Insurer;
@@ -26,7 +33,7 @@ export interface InsurancePlan {
 export interface InsurancePlanCoverage {
   id: number;
   plan: number;
-  coverage: number;
+  coverage: Coverage;
   sumInsured: string;
   createdAt: string;
 }

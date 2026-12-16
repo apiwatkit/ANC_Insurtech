@@ -12,6 +12,8 @@ import type {
   Insurer,
 } from "../../types/insurance.type";
 
+import { Link } from "react-router-dom";
+
 function InsurancePage() {
   const [plans, setPlans] = useState<InsurancePlan[]>([]);
   const [categories, setCategories] = useState<Category[]>([]);
@@ -261,8 +263,9 @@ function InsurancePage() {
         <>
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {plans.map((plan) => (
-              <div
+              <Link
                 key={plan.id}
+                to={`/insurance/${plan.id}`}
                 className="rounded-xl border border-gray-200 bg-white p-6 transition-shadow hover:shadow-md"
               >
                 <span className="inline-block rounded-full bg-blue-50 px-3 py-1 text-xs font-medium text-blue-600">
@@ -284,7 +287,7 @@ function InsurancePage() {
                     รหัสแผน: {plan.planCode}
                   </p>
                 </div>
-              </div>
+              </Link>
             ))}
           </div>
 

@@ -56,9 +56,9 @@ export class InsurancePlanService {
 
   async findOne(id: number) {
     const plan = await this.insurancePlanRepository.findOne(
-      { id },
+      { id, isActive: true },
       {
-        populate: ['insurer', 'category', 'coverages', 'premiums'],
+        populate: ['insurer', 'category', 'coverages.coverage', 'premiums'],
       },
     );
 
