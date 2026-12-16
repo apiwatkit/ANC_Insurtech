@@ -13,16 +13,10 @@ export class InsurancePlanService {
   ) {}
 
   async findAll(query: FindInsurancePlansDto) {
-    const {
-      page = 1,
-      limit = 10,
-      insurerId,
-      categoryId,
-      keyword,
-      isActive,
-    } = query;
+    const { page = 1, limit = 10, insurerId, categoryId, keyword } = query;
 
     const where: FilterQuery<InsurancePlan> = {};
+    where.isActive = true;
 
     if (insurerId !== undefined) {
       where.insurer = insurerId;
@@ -30,10 +24,6 @@ export class InsurancePlanService {
 
     if (categoryId !== undefined) {
       where.category = categoryId;
-    }
-
-    if (isActive !== undefined) {
-      where.isActive = isActive;
     }
 
     if (keyword?.trim()) {

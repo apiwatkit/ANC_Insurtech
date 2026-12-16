@@ -29,13 +29,4 @@ export class FindInsurancePlansDto {
   @IsOptional()
   @IsString()
   keyword?: string;
-
-  @IsOptional()
-  @Transform(({ value }) => {
-    if (value === 'true') return true;
-    if (value === 'false') return false;
-    return value;
-  })
-  @IsBoolean()
-  isActive?: boolean;
 }
