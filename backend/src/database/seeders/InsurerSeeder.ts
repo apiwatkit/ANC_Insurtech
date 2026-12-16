@@ -7,13 +7,16 @@ export class InsurerSeeder extends Seeder {
   async run(em: EntityManager): Promise<void> {
     const insurers = [
       {
-        name: 'บริษัท วิริยะประกันภัย จำกัด (มหาชน)',
+        name: 'ประกัน A',
       },
       {
-        name: 'บริษัท กรุงเทพประกันภัย จำกัด (มหาชน)',
+        name: 'ประกัน B',
       },
       {
-        name: 'บริษัท ทิพยประกันภัย จำกัด (มหาชน)',
+        name: 'ประกัน C',
+      },
+      {
+        name: 'ประกัน D',
       },
     ];
 
