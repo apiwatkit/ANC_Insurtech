@@ -19,7 +19,6 @@
     "test:cov": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --coverage",
     "test:debug": "node --inspect-brk --experimental-vm-modules -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
     "test:e2e": "node --experimental-vm-modules ./node_modules/jest/bin/jest.js --config ./test/jest-e2e.json",
-    "db:create": "mikro-orm database:create --config ./src/configuration/mikro-orm.config.ts",
     "migration:create": "mikro-orm migration:create --config ./src/configuration/mikro-orm.config.ts",
     "migration:up": "mikro-orm migration:up --config ./src/configuration/mikro-orm.config.ts",
     "migration:down": "mikro-orm migration:down --config ./src/configuration/mikro-orm.config.ts",

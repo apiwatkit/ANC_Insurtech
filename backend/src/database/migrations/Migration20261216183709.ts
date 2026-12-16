@@ -1,8 +1,8 @@
 import { Migration } from '@mikro-orm/migrations';
 
-export class Migration20261216171102 extends Migration {
+export class Migration20261216183709 extends Migration {
 
-  override name = 'Migration20261216171102';
+  override name = 'Migration20261216183709';
 
   override up(): void | Promise<void> {
     this.addSql(`create table \`categories\` (\`id\` int unsigned not null auto_increment primary key, \`code\` varchar(50) not null, \`name\` varchar(255) not null) default character set utf8mb4 engine = InnoDB;`);
