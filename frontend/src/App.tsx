@@ -1,9 +1,8 @@
+import { RouterProvider } from "react-router-dom";
+import { router } from "./routes";
+
 function App() {
-  return (
-    <div className="min-h-screen bg-gray-50">
-      <h1 className="text-3xl font-bold text-blue-600">ANC Insurtech</h1>
-    </div>
-  );
+  return <RouterProvider router={router} />;
 }
 
 export default App;
